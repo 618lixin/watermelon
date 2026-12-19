@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>合成大西瓜 · Suika Game</title>
+  <meta name="description" content="轻松解压的网页版合成大西瓜：投放水果，相同的水果碰撞后合成更大的水果，挑战合出大西瓜！" />
+  <meta name="theme-color" content="#fff4df" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="bg" aria-hidden="true">
+    <span class="blob blob-1"></span>
+    <span class="blob blob-2"></span>
+    <span class="blob blob-3"></span>
+    <span class="blob blob-4"></span>
+    <img class="bg-fruit bf-1" alt="" data-level="10" />
+    <img class="bg-fruit bf-2" alt="" data-level="6" />
+    <img class="bg-fruit bf-3" alt="" data-level="4" />
+    <img class="bg-fruit bf-4" alt="" data-level="7" />
+    <img class="bg-fruit bf-5" alt="" data-level="3" />
+    <img class="bg-fruit bf-6" alt="" data-level="0" />
+  </div>
+
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-badge" aria-hidden="true">
+          <img id="brand-fruit" alt="" />
+        </div>
+        <div class="brand-text">
+          <h1>合成<span>大西瓜</span></h1>
+          <p>SUIKA GAME · 把夏天合在一起</p>
+        </div>
+      </div>
+
+      <div class="controls" role="group" aria-label="游戏控制">
+        <button class="ctrl-btn" id="pause-btn" type="button" aria-label="暂停游戏">
+          <svg class="ico ico-pause" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M8 5.2v13.6M16 5.2v13.6" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" />
+          </svg>
+          <svg class="ico ico-play" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M8 5.2v13.6L19 12 8 5.2Z" fill="currentColor" />
+          </svg>
+          <span id="pause-label">暂停</span>
+        </button>
+        <button class="ctrl-btn" id="sound-btn" type="button" aria-label="关闭音效" aria-pressed="true">
+          <svg class="ico ico-sound" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 9.4v5.2h3.6L12.2 18V6L7.6 9.4H4Z" fill="currentColor" />
+            <path d="M15.4 9.1a4.2 4.2 0 0 1 0 5.8M18.1 6.6a7.8 7.8 0 0 1 0 10.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+          </svg>
+          <svg class="ico ico-muted" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 9.4v5.2h3.6L12.2 18V6L7.6 9.4H4Z" fill="currentColor" />
+            <path d="m15.8 9.6 5 4.8M20.8 9.6l-5 4.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+          </svg>
+          <span>音效</span>
+        </button>
+        <button class="ctrl-btn" id="restart-btn" type="button" aria-label="重新开始">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M19.2 12a7.2 7.2 0 1 1-2.1-5.1" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+            <path d="M19.4 4.6v4.2h-4.2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <span>重开</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="game-layout">
+      <section class="hud" aria-label="得分与预告">
+        <div class="card score-card" id="score-card">
+          <div class="card-label">本局得分</div>
+          <div class="score-value" id="score">0</div>
+          <div class="best-row">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l4.6 3.4L12 5l4.4 6.4L21 8l-1.8 10H4.8L3 8Z" fill="currentColor" /></svg>
+            <span>最高分</span>
+            <b id="best">0</b>
+          </div>
+        </div>
+
+        <div class="card next-card">
+          <div class="card-label">下一个</div>
+          <div class="next-body">
+            <canvas id="next-canvas" width="144" height="144" aria-hidden="true"></canvas>
+            <span class="next-name" id="next-name">葡萄</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="board-wrap" aria-label="游戏区">
+        <canvas id="game" width="840" height="1200" tabindex="0" role="img" aria-label="合成大西瓜游戏区域：移动指针选择位置，点击投放水果">你的浏览器不支持 Canvas，请更换现代浏览器。</canvas>
+
+        <div class="overlay" id="overlay" hidden>
+          <div class="overlay-card" role="dialog" aria-modal="true" aria-labelledby="overlay-title">
+            <div class="overlay-art" aria-hidden="true"><img id="overlay-fruit" alt="" /></div>
+            <p class="overlay-kicker" id="overlay-kicker">GAME OVER</p>
+            <h2 id="overlay-title">哎呀，满出来啦</h2>
+            <p class="overlay-sub" id="overlay-sub"></p>
+            <div class="overlay-stats" id="overlay-stats">
+              <div><span>本局得分</span><strong id="final-score">0</strong></div>
+              <div><span>最高分</span><strong id="final-best">0</strong></div>
+            </div>
+            <div class="overlay-actions">
+              <button class="btn btn-primary" id="overlay-primary" type="button">再来一局</button>
+              <button class="btn btn-ghost" id="overlay-secondary" type="button">重新开始</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card guide-card" aria-label="合成图鉴">
+        <div class="guide-head">
+          <h2>进化图鉴</h2>
+          <span class="guide-sub">相同果子碰一碰</span>
+        </div>
+        <ol class="evo-list" id="evo-list"></ol>
+        <p class="guide-tip">两个大西瓜相撞会一起消失，额外 +200 分。</p>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <span class="foot-desktop">移动鼠标或按 <kbd>←</kbd> <kbd>→</kbd> 选位置，点击或按 <kbd>空格</kbd> 投放 · <kbd>P</kbd> 暂停 · <kbd>R</kbd> 重开</span>
+      <span class="foot-mobile">拖动选位置，松手投放</span>
+    </footer>
+  </div>
+
+  <script src="game.js" defer></script>
+</body>
+</html>
